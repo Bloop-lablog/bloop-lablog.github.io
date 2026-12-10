@@ -4,7 +4,14 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>Bloop Lablog | Post</title>
+  <script>
+    window.MathJax = {
+      tex: { inlineMath: [["$", "$"], ["\\(", "\\)"]], displayMath: [["$$", "$$"], ["\\[", "\\]"]] },
+      svg: { fontCache: "global" }
+    };
+  </script>
   <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script defer src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-svg.js"></script>
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b0f19; color: #e2e8f0; line-height: 1.75; }
     .wrap { max-width: 740px; margin: 50px auto; padding: 0 20px; }
@@ -21,6 +28,9 @@
 <body>
   <div class="wrap">
     <a href="index.html" class="back">← Back to Bloop Lablog</a>
+    <a id="stats-link" href="https://hits.sh/bloop-lablog.github.io/" target="_blank" rel="noopener" style="float:right;">
+      <img id="view-count" src="https://hits.sh/bloop-lablog.github.io.svg?label=views&color=2dd4bf" alt="Post views" referrerpolicy="no-referrer" />
+    </a>
     <article id="content">Loading...</article>
     <div class="cta">
       <strong>🐙 Want the clean, ready-to-run Colab Kit for this post?</strong>
@@ -29,11 +39,27 @@
     </div>
   </div>
   <script>
+    function renderMarkdown(md) {
+      const math = [];
+      const protectedMd = md.replace(/\$\$[\s\S]+?\$\$|\\\([\s\S]+?\\\)|\\\[[\s\S]+?\\\]|\$[^$\n]+?\$/g, token => {
+        math.push(token);
+        return `MATHPLACEHOLDER${math.length - 1}TOKEN`;
+      });
+      return marked.parse(protectedMd).replace(/MATHPLACEHOLDER(\d+)TOKEN/g, (_, index) => math[Number(index)]);
+    }
     const slug = new URLSearchParams(location.search).get("p");
     if (slug && /^[a-zA-Z0-9_-]+$/.test(slug)) {
+      const counter = `https://hits.sh/bloop-lablog.github.io/posts/${slug}`;
+      document.getElementById("view-count").src = `${counter}.svg?label=views&color=2dd4bf`;
+      document.getElementById("stats-link").href = `${counter}/`;
       fetch(`posts/${slug}.md`)
         .then(r => r.ok ? r.text() : Promise.reject("Not found"))
-        .then(md => { document.getElementById("content").innerHTML = marked.parse(md); })
+        .then(md => {
+          document.getElementById("content").innerHTML = renderMarkdown(md);
+          const typeset = () => window.MathJax && MathJax.typesetPromise([document.getElementById("content")]);
+          if (window.MathJax?.startup?.promise) MathJax.startup.promise.then(typeset);
+          else window.addEventListener("load", typeset, { once: true });
+        })
         .catch(() => { document.getElementById("content").innerText = "Post not found."; });
     } else {
       document.getElementById("content").innerText = "No post specified.";
