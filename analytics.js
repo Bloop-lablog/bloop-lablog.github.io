@@ -171,6 +171,7 @@
           post_slug: new URLSearchParams(location.search).get("p") || undefined
         });
         prevLang = nextLang;
+        updateConsentCopy(nextLang);
       }, true);
     }
 
@@ -301,6 +302,25 @@
     });
 
     document.body.appendChild(banner);
+  }
+
+  function updateConsentCopy(lang) {
+    const copy = copyByLang[lang === "zh" ? "zh" : "en"];
+    const manageBtn = document.getElementById("bloop-consent-manage");
+    if (manageBtn) manageBtn.textContent = copy.manage;
+
+    const banner = document.getElementById("bloop-consent-banner");
+    if (banner) {
+      banner.setAttribute("aria-label", copy.title);
+      const titleEl = banner.querySelector(".bloop-consent-copy strong");
+      const bodyEl = banner.querySelector(".bloop-consent-copy span");
+      const declineBtn = banner.querySelector('[data-consent="denied"]');
+      const acceptBtn = banner.querySelector('[data-consent="granted"]');
+      if (titleEl) titleEl.textContent = copy.title;
+      if (bodyEl) bodyEl.textContent = copy.body;
+      if (declineBtn) declineBtn.textContent = copy.decline;
+      if (acceptBtn) acceptBtn.textContent = copy.accept;
+    }
   }
 
   function renderManageLink() {
