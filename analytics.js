@@ -1,10 +1,8 @@
 (() => {
   const CONFIG = Object.assign(
     {
-      // Replace clarityProjectId once created:
-      // clarityProjectId: "YOUR_CLARITY_PROJECT_ID"
       ga4MeasurementId: "G-0RQS3S3MZS",
-      clarityProjectId: ""
+      clarityProjectId: "zx4q5m3wls"
     },
     window.BLOOP_ANALYTICS_CONFIG || {}
   );
