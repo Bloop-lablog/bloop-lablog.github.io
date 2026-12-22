@@ -70,8 +70,47 @@ $$h_t=\bar{A}_t h_{t-1}+\bar{B}_t x_t,\qquad y_t=C_t h_t$$
 
 最后要注意：三篇论文报告的是 RGBNT201、RGBNT100、MSVR310 等 **ReID** 数据集上的 mAP、Rank-K 等指标，并非完整追踪实验。因此不能直接把 ReID 提升换算成 HOTA、IDF1 或 ID Switch 的改善；要证明追踪收益，仍需接入同一追踪基线做对照实验。
 
+## 延伸追踪前沿：从 2D 身份特征到 3D 几何与通用多模态模型
+
+### WildTrack3D：野外场景的度规 3D 目标追踪
+
+前面的 TOP-ReID / EDITOR / MambaPro 解决的是 **2D/跨模态身份特征**，而 **WildTrack3D**（arXiv:2612.12963）把问题推进到 **度规 3D 空间与时间追踪**：直接从普通视频中持续估计目标的真实 3D 边界框、朝向和米制尺度 [4]。
+
+过去的常见做法是“2D 追踪 + 逐帧 3D 检测”，但每帧独立估计几何信息，既无法利用历史观测，也容易产生时序抖动和尺度漂移。WildTrack3D 将三部分结合起来：
+
+1. **可提示视频追踪器（Promptable Video Tracker）**：在开放场景下保持目标身份。
+2. **深度锚定 3D 预测头（Depth-anchored 3D Prediction Head）**：利用深度线索把目标抬升到真实度规 3D 空间。
+3. **以目标为中心的 3D 记忆库（Object-centric 3D Memory）**：累积历史帧的 3D 几何信息，让预测框在时间上保持连续稳定。
+
+为了覆盖多样化物体、相机运动与真实场景，作者同步发布了 **WildTrack3D-2M** 数据集（来自 14 个数据源，包含 4 个新建数据集），总计 **238K 段视频**和 **2.29M 条目标轨迹**。论文报告显示，相比“逐帧用深度将 2D 掩码抬升为 3D 框”的基线，WildTrack3D 在训练域内（in-domain）将 3D AUC 从 **26.6** 提升到 **37.4**，在未见过的域外（out-of-domain）数据集上从 **30.5** 提升到 **49.0** [4]。
+
+相关资源：
+- 论文：[arXiv:2612.12963](https://arxiv.org/abs/2612.12963)
+- 项目主页：[weikaih04.github.io/wildtrack3d](https://weikaih04.github.io/wildtrack3d/)
+- 代码：[github.com/weikaih04/wildtrack3d](https://github.com/weikaih04/wildtrack3d)
+- 模型：[huggingface.co/weikaih/WildTrack3D](https://huggingface.co/weikaih/WildTrack3D)
+- 数据集：[huggingface.co/datasets/weikaih/WildTrack3D-2M](https://huggingface.co/datasets/weikaih/WildTrack3D-2M)
+- 在线演示：[huggingface.co/spaces/weikaih/WildTrack3D](https://huggingface.co/spaces/weikaih/WildTrack3D)
+
+### GPT-6.3 Astra：通用多模态模型的运动感知与追踪辅助
+
+另一个值得注意的动向是 OpenAI 在 2026 年 12 月发布的 **GPT-6.3 Astra**。与早期主要依赖抽帧或转录的多模态模型不同，GPT-6.3 Astra 首次原生支持直接感知音频与视频运动信息，能够跨视频帧理解物体移动、空间变化与细微动作 [5][6]。
+
+从目标追踪工程的视角看，需要区分“官方/基准能力”和“社区演示”：
+
+- **可落地的视觉检测与自动标注**：在 Ultralytics VLM 排行榜（UL37，36 个真实世界检测数据集均值）上，GPT-6.3 Astra 的检测精度达到约 **0.574 mAP50**，可用于通过 App 或 API 自动标注数据集以训练 YOLO 等轻量检测模型；不过其单图成本与延迟（约 **\$32.58 / 1,000 张图**、中位延迟约 **3.9 秒/张**）表明它更适合离线标注、长视频审阅和复杂推理，而非替代实时 MOT 追踪器 [7]。
+- **社区测试与隐私讨论**：发布后社区演示了轨迹跟随、笔迹/手势还原以及微动作推断（如从手指移动推断输入密码、静音视频唇读等），同时媒体评测也指出唇读等任务的准确率仍高度依赖拍摄角度与视频清晰度 [8][9]。
+
+**小结**：若你要构建实时、可控的多目标/跨摄像头追踪流水线，**ReID 特征（TOP-ReID / EDITOR / MambaPro）**与 **3D 记忆追踪（WildTrack3D）**仍是核心模块；而 **GPT-6.3 Astra** 更像一个高成本、强推理的上层视觉理解与自动标注工具。
+
 ## Sources
 
 1. [https://arxiv.org/html/2312.09612v1](https://arxiv.org/html/2312.09612v1)
 2. [https://arxiv.org/html/2403.10254v1](https://arxiv.org/html/2403.10254v1)
 3. [https://arxiv.org/html/2412.10707v1](https://arxiv.org/html/2412.10707v1)
+4. [https://arxiv.org/abs/2612.12963](https://arxiv.org/abs/2612.12963)（项目主页：[WildTrack3D](https://weikaih04.github.io/wildtrack3d/)）
+5. OpenAI — GPT-6.3 Astra（原生音视频与运动感知，2026 年 12 月发布）
+6. Mashable — GPT-6.3 Astra 发布报道：支持直接感知运动与声音及 Persistent 模式
+7. Ultralytics Platform / VLM Leaderboard（UL37 检测基准：GPT-6.3 Astra 自动标注与延迟/成本评测）
+8. Mashable — GPT-6.3 Astra 唇读与视觉分析测试评论
+9. Lifehacker — GPT-6.3 Astra 微动作追踪与物理隐私讨论

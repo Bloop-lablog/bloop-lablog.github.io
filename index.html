@@ -10,8 +10,10 @@
     header { display: flex; justify-content: space-between; align-items: center; border-bottom: 1px solid #1e293b; padding-bottom: 20px; margin-bottom: 32px; }
     h1 { color: #2dd4bf; margin: 0; font-size: 26px; }
     .sub { color: #94a3b8; margin: 4px 0 0 0; font-size: 14px; }
+    .nav { display: flex; align-items: center; }
     .nav a { color: #94a3b8; margin-left: 16px; text-decoration: none; font-size: 14px; }
     .nav a:hover { color: #2dd4bf; }
+    .language-switcher { background: #111827; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
     .card { background: #111827; border: 1px solid #1e293b; border-radius: 12px; padding: 22px; margin-bottom: 18px; }
     .tag { display: inline-block; font-size: 12px; padding: 3px 8px; border-radius: 4px; background: #134e4a; color: #5eead4; font-weight: 600; margin-bottom: 8px; }
     .card h2 { margin: 4px 0 8px 0; font-size: 19px; color: #f8fafc; }
@@ -25,9 +27,13 @@
     <header>
       <div>
         <h1>🐙 Bloop Lablog</h1>
-        <p class="sub">CV &amp; RL Intuition, Visual Demos &amp; Ready-to-Run Code Kits</p>
+        <p class="sub" id="site-subtitle">CV &amp; RL Intuition, Visual Demos &amp; Ready-to-Run Code Kits</p>
       </div>
       <div class="nav">
+        <select id="language-switcher" class="language-switcher" aria-label="Language / 语言">
+          <option value="en">English</option>
+          <option value="zh">中文</option>
+        </select>
         <a href="https://x.com/bloop_lablog" target="_blank">X (@bloop_lablog)</a>
         <a href="https://ko-fi.com/blooplablog" target="_blank">Ko-fi Store</a>
         <a href="https://hits.sh/bloop-lablog.github.io/" target="_blank" rel="noopener">
@@ -39,29 +45,108 @@
     <div id="post-list"></div>
 
     <div class="card" style="border-color: #0f766e;">
-      <span class="tag">CUSTOM SERVICE</span>
-      <h2>Need a CV / RL Paper Demo Adapted to Your Data or Game Env?</h2>
-      <p>Skip environment dependency hell. Clean, reproducible Colab setups on request.</p>
-      <a href="https://ko-fi.com/blooplablog" target="_blank" class="btn">Request Custom Demo / Support Bloop</a>
+      <span class="tag" id="service-tag">CUSTOM SERVICE</span>
+      <h2 id="service-title">Need a CV / RL Paper Demo Adapted to Your Data or Game Env?</h2>
+      <p id="service-description">Skip environment dependency hell. Clean, reproducible Colab setups on request.</p>
+      <a id="service-button" href="https://ko-fi.com/blooplablog" target="_blank" class="btn">Request Custom Demo / Support Bloop</a>
     </div>
   </div>
 
   <script>
-    // 以后每发一篇新博客，只需在这里加一行！
     const posts = [
-{"id": "02-multimodal-reid-for-tracking", "tag": "LAB LOG #02 · Multi-modal ReID", "title": "From TOP-ReID to MambaPro: Multi-Modal Identity Features for Tracking", "desc": "A source-based comparison of TOP-ReID, EDITOR, and MambaPro, explaining their mechanisms and how ReID features support multi-object and cross-camera tracking."},
-      { id: "01-dino", tag: "LAB LOG #01 · DINO", title: "DINO Visual Intuition: Why ViT Learns to Segment Without Labels", desc: "Distilled reading notes from top DINO tech blogs + attention map visualization." }
+      {
+        id: "02-multimodal-reid-for-tracking",
+        languages: ["en"],
+        tag: { en: "LAB LOG #02 · Multi-modal ReID" },
+        title: { en: "From TOP-ReID to MambaPro: Multi-Modal Identity Features for Tracking" },
+        desc: { en: "A source-based comparison of TOP-ReID, EDITOR, and MambaPro, explaining their mechanisms and how ReID features support multi-object and cross-camera tracking." }
+      },
+      {
+        id: "01-dino",
+        languages: ["zh", "en"],
+        tag: { en: "LAB LOG #01 · DINO", zh: "LAB LOG #01 · DINO" },
+        title: {
+          en: "Why Is Everyone Talking About DINO Instead of YOLO Lately?",
+          zh: "为什么最近大家都在聊 DINO 而不是 YOLO？"
+        },
+        desc: {
+          en: "A practical guide to DINO's advantages over task-specific detectors, layer selection, downstream probes, and pronunciation.",
+          zh: "从 DINO 与 YOLO 的范式差异出发，讲清层数选择、不同任务中的 Probe，以及 DINO 的正确发音。"
+        }
+      }
     ];
 
-    document.getElementById("post-list").innerHTML = posts.map(p => `
-      <div class="card">
-        <span class="tag">${p.tag}</span>
-        <h2>${p.title}</h2>
-        <p>${p.desc}</p>
-        <a href="post.html?p=${p.id}" class="btn-outline">Read Notes</a>
-        <a href="https://ko-fi.com/blooplablog" target="_blank" class="btn">Get Colab Kit ($9)</a>
-      </div>
-    `).join("");
+    const translations = {
+      en: {
+        subtitle: "CV & RL Intuition, Visual Demos & Ready-to-Run Code Kits",
+        readNotes: "Read Notes",
+        getKit: "Get Colab Kit ($9)",
+        serviceTag: "CUSTOM SERVICE",
+        serviceTitle: "Need a CV / RL Paper Demo Adapted to Your Data or Game Env?",
+        serviceDescription: "Skip environment dependency hell. Clean, reproducible Colab setups on request.",
+        serviceButton: "Request Custom Demo / Support Bloop"
+      },
+      zh: {
+        subtitle: "计算机视觉与强化学习直觉、可视化演示和可直接运行的代码套件",
+        readNotes: "阅读全文",
+        getKit: "获取 Colab 套件（$9）",
+        serviceTag: "定制服务",
+        serviceTitle: "需要把 CV / RL 论文演示适配到你的数据或游戏环境？",
+        serviceDescription: "省去环境依赖配置，按需获得干净、可复现的 Colab 环境。",
+        serviceButton: "申请定制演示 / 支持 Bloop"
+      }
+    };
+
+    const languageSwitcher = document.getElementById("language-switcher");
+    const queryLanguage = new URLSearchParams(location.search).get("lang");
+
+    function savedLanguage() {
+      try { return localStorage.getItem("language"); }
+      catch { return null; }
+    }
+
+    let language = [queryLanguage, savedLanguage()].find(value => value === "zh" || value === "en")
+      || (navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en");
+
+    function localized(value) {
+      return value[language] || value.en;
+    }
+
+    function render() {
+      const copy = translations[language];
+      document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+      languageSwitcher.value = language;
+      document.getElementById("site-subtitle").textContent = copy.subtitle;
+      document.getElementById("service-tag").textContent = copy.serviceTag;
+      document.getElementById("service-title").textContent = copy.serviceTitle;
+      document.getElementById("service-description").textContent = copy.serviceDescription;
+      document.getElementById("service-button").textContent = copy.serviceButton;
+
+      document.getElementById("post-list").innerHTML = posts.map(post => {
+        const postLanguage = post.languages.includes(language) ? language : "en";
+        return `
+          <div class="card">
+            <span class="tag">${localized(post.tag)}</span>
+            <h2>${localized(post.title)}</h2>
+            <p>${localized(post.desc)}</p>
+            <a href="post.html?p=${post.id}&lang=${postLanguage}" class="btn-outline">${copy.readNotes}</a>
+            <a href="https://ko-fi.com/blooplablog" target="_blank" class="btn">${copy.getKit}</a>
+          </div>
+        `;
+      }).join("");
+    }
+
+    languageSwitcher.addEventListener("change", event => {
+      language = event.target.value;
+      try { localStorage.setItem("language", language); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set("lang", language);
+      history.replaceState(null, "", url);
+      render();
+    });
+
+    render();
   </script>
+  <script src="analytics.js"></script>
 </body>
 </html>

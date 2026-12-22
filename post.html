@@ -15,7 +15,14 @@
   <style>
     body { margin: 0; font-family: system-ui, -apple-system, sans-serif; background: #0b0f19; color: #e2e8f0; line-height: 1.75; }
     .wrap { max-width: 740px; margin: 50px auto; padding: 0 20px; }
-    .back { color: #2dd4bf; text-decoration: none; font-size: 14px; display: inline-block; margin-bottom: 24px; }
+    .post-nav { display: flex; flex-wrap: wrap; justify-content: space-between; align-items: center; gap: 16px; margin-bottom: 24px; }
+    .post-tools { display: flex; align-items: center; gap: 12px; }
+    .back { color: #2dd4bf; text-decoration: none; font-size: 14px; display: inline-block; }
+    .language-switcher { background: #111827; color: #e2e8f0; border: 1px solid #334155; border-radius: 6px; padding: 6px 8px; font-size: 13px; }
+    #stats-link img { display: block; }
+    article table { width: 100%; border-collapse: collapse; display: block; overflow-x: auto; }
+    article th, article td { border: 1px solid #334155; padding: 10px; text-align: left; vertical-align: top; }
+    article th { background: #111827; color: #f8fafc; }
     article h1, article h2, article h3 { color: #f8fafc; margin-top: 28px; }
     article h1 { color: #2dd4bf; font-size: 26px; margin-top: 0; }
     article pre { background: #111827; border: 1px solid #1e293b; padding: 14px; border-radius: 8px; overflow-x: auto; }
@@ -27,15 +34,20 @@
 </head>
 <body>
   <div class="wrap">
-    <a href="index.html" class="back">← Back to Bloop Lablog</a>
-    <a id="stats-link" href="https://hits.sh/bloop-lablog.github.io/" target="_blank" rel="noopener" style="float:right;">
-      <img id="view-count" src="https://hits.sh/bloop-lablog.github.io.svg?label=views&color=2dd4bf" alt="Post views" referrerpolicy="no-referrer" />
-    </a>
+    <div class="post-nav">
+      <a id="back-link" href="index.html" class="back">← Back to Bloop Lablog</a>
+      <div class="post-tools">
+        <select id="language-switcher" class="language-switcher" aria-label="Language / 语言"></select>
+        <a id="stats-link" href="https://hits.sh/bloop-lablog.github.io/" target="_blank" rel="noopener">
+          <img id="view-count" src="https://hits.sh/bloop-lablog.github.io.svg?label=views&color=2dd4bf" alt="Post views" referrerpolicy="no-referrer" />
+        </a>
+      </div>
+    </div>
     <article id="content">Loading...</article>
     <div class="cta">
-      <strong>🐙 Want the clean, ready-to-run Colab Kit for this post?</strong>
-      <p style="font-size:14px; color:#94a3b8; margin:6px 0 12px 0;">Skip dependency hell or request a custom CV/RL adaptation.</p>
-      <a href="https://ko-fi.com/blooplablog" target="_blank" class="btn">Get Kit / Support on Ko-fi</a>
+      <strong id="cta-title">🐙 Want the clean, ready-to-run Colab Kit for this post?</strong>
+      <p id="cta-description" style="font-size:14px; color:#94a3b8; margin:6px 0 12px 0;">Skip dependency hell or request a custom CV/RL adaptation.</p>
+      <a id="cta-button" href="https://ko-fi.com/blooplablog" target="_blank" class="btn">Get Kit / Support on Ko-fi</a>
     </div>
   </div>
   <script>
@@ -47,23 +59,100 @@
       });
       return marked.parse(protectedMd).replace(/MATHPLACEHOLDER(\d+)TOKEN/g, (_, index) => math[Number(index)]);
     }
-    const slug = new URLSearchParams(location.search).get("p");
-    if (slug && /^[a-zA-Z0-9_-]+$/.test(slug)) {
+    const postConfig = {
+      "01-dino": {
+        languages: ["zh", "en"],
+        files: { zh: "posts/01-dino.md", en: "posts/01-dino.en.md" }
+      },
+      "02-multimodal-reid-for-tracking": {
+        languages: ["en"],
+        files: { en: "posts/02-multimodal-reid-for-tracking.md" }
+      }
+    };
+
+    const translations = {
+      en: {
+        back: "← Back to Bloop Lablog",
+        loading: "Loading...",
+        postNotFound: "Post not found.",
+        noPost: "No post specified.",
+        ctaTitle: "🐙 Want the clean, ready-to-run Colab Kit for this post?",
+        ctaDescription: "Skip dependency hell or request a custom CV/RL adaptation.",
+        ctaButton: "Get Kit / Support on Ko-fi"
+      },
+      zh: {
+        back: "← 返回 Bloop Lablog",
+        loading: "加载中…",
+        postNotFound: "找不到文章。",
+        noPost: "未指定文章。",
+        ctaTitle: "🐙 想要这篇文章配套的、可直接运行的 Colab 套件？",
+        ctaDescription: "省去环境依赖配置，或定制适配你的 CV/RL 项目。",
+        ctaButton: "获取套件 / 在 Ko-fi 支持 Bloop"
+      }
+    };
+
+    const params = new URLSearchParams(location.search);
+    const slug = params.get("p");
+    const config = postConfig[slug];
+
+    function savedLanguage() {
+      try { return localStorage.getItem("language"); }
+      catch { return null; }
+    }
+
+    const browserLanguage = navigator.language.toLowerCase().startsWith("zh") ? "zh" : "en";
+    const language = [params.get("lang"), savedLanguage(), browserLanguage]
+      .find(value => config?.languages.includes(value)) || "en";
+    const copy = translations[language];
+    const languageSwitcher = document.getElementById("language-switcher");
+
+    document.documentElement.lang = language === "zh" ? "zh-CN" : "en";
+    document.getElementById("back-link").textContent = copy.back;
+    document.getElementById("back-link").href = `index.html?lang=${language}`;
+    document.getElementById("content").textContent = copy.loading;
+    document.getElementById("cta-title").textContent = copy.ctaTitle;
+    document.getElementById("cta-description").textContent = copy.ctaDescription;
+    document.getElementById("cta-button").textContent = copy.ctaButton;
+
+    if (slug && /^[a-zA-Z0-9_-]+$/.test(slug) && config) {
+      languageSwitcher.hidden = config.languages.length < 2;
+      config.languages.forEach(value => {
+        languageSwitcher.add(new Option(value === "zh" ? "中文" : "English", value));
+      });
+      languageSwitcher.value = language;
+
+      const url = new URL(location.href);
+      url.searchParams.set("lang", language);
+      history.replaceState(null, "", url);
+
       const counter = `https://hits.sh/bloop-lablog.github.io/posts/${slug}`;
       document.getElementById("view-count").src = `${counter}.svg?label=views&color=2dd4bf`;
       document.getElementById("stats-link").href = `${counter}/`;
-      fetch(`posts/${slug}.md`)
-        .then(r => r.ok ? r.text() : Promise.reject("Not found"))
+
+      fetch(config.files[language])
+        .then(response => response.ok ? response.text() : Promise.reject("Not found"))
         .then(md => {
           document.getElementById("content").innerHTML = renderMarkdown(md);
+          const title = md.match(/^#\s+(.+)$/m)?.[1];
+          if (title) document.title = `${title} | Bloop Lablog`;
           const typeset = () => window.MathJax && MathJax.typesetPromise([document.getElementById("content")]);
           if (window.MathJax?.startup?.promise) MathJax.startup.promise.then(typeset);
           else window.addEventListener("load", typeset, { once: true });
         })
-        .catch(() => { document.getElementById("content").innerText = "Post not found."; });
+        .catch(() => { document.getElementById("content").textContent = copy.postNotFound; });
     } else {
-      document.getElementById("content").innerText = "No post specified.";
+      languageSwitcher.hidden = true;
+      document.getElementById("content").textContent = slug ? copy.postNotFound : copy.noPost;
     }
+
+    languageSwitcher.addEventListener("change", event => {
+      const nextLanguage = event.target.value;
+      try { localStorage.setItem("language", nextLanguage); } catch {}
+      const url = new URL(location.href);
+      url.searchParams.set("lang", nextLanguage);
+      location.assign(url);
+    });
   </script>
+  <script src="analytics.js"></script>
 </body>
 </html>
